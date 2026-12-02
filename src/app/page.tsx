@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { JobTypeId } from "@/lib/pricing";
 import { IpWatermarkPill } from "@/components/IpWatermarkPill";
 import { FloatingNav } from "@/components/FloatingNav";
+import { MobileStickyCta } from "@/components/MobileStickyCta";
 import { HeroSection } from "@/components/HeroSection";
 import { KineticMetrics } from "@/components/KineticMetrics";
 import { CraftsmanBanner } from "@/components/CraftsmanBanner";
@@ -31,6 +32,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-[#F6F4EF] text-[#141413]">
       <IpWatermarkPill />
       <FloatingNav />
+      <MobileStickyCta />
 
       {/* Light Limestone Architectural Funnel */}
       <HeroSection

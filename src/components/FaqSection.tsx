@@ -41,13 +41,13 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-[#141413] py-16 sm:py-24 text-[#F6F4EF]">
-      <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="mb-10">
+    <section className="bg-[#141413] py-14 sm:py-24 text-[#F6F4EF]">
+      <div className="mx-auto max-w-4xl px-4 sm:px-8">
+        <div className="mb-8 sm:mb-10">
           <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#B87333]">
             Technical FAQ
           </span>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-4xl">
             Clear answers before we step on site.
           </h2>
         </div>
@@ -56,18 +56,18 @@ export function FaqSection() {
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <div key={faq.index} className="py-5">
+              <div key={faq.index} className="py-4 sm:py-5">
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 sm:gap-4 text-left"
                 >
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-mono text-sm font-semibold text-[#B87333]">
+                  <div className="flex items-baseline gap-3 sm:gap-4">
+                    <span className="font-mono text-xs sm:text-sm font-semibold text-[#B87333]">
                       {faq.index}
                     </span>
-                    <span className="text-base font-semibold text-[#F6F4EF] sm:text-lg">
+                    <span className="text-[15px] leading-snug font-semibold text-[#F6F4EF] sm:text-lg">
                       {faq.question}
                     </span>
                   </div>
@@ -89,7 +89,7 @@ export function FaqSection() {
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="pt-4 pl-9 text-sm leading-relaxed text-[#F6F4EF]/72 sm:text-base">
+                      <p className="pt-3.5 pl-7 sm:pt-4 sm:pl-9 text-sm leading-relaxed text-[#F6F4EF]/72 sm:text-base">
                         {faq.answer}
                       </p>
                     </motion.div>

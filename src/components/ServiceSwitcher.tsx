@@ -9,6 +9,7 @@ import { AirflowWaveGraphic } from "./AirflowWaveGraphic";
 interface ServiceTab {
   id: string;
   index: string;
+  mobilePillLabel: string;
   title: string;
   subtitle: string;
   description: string;
@@ -25,6 +26,7 @@ const SERVICE_TABS: ServiceTab[] = [
   {
     id: "diagnostics",
     index: "01",
+    mobilePillLabel: "Regas & Fix",
     title: "Precision Diagnostics & Regas",
     subtitle: "Electronic leak detection, PCB testing & R32/R410A calibration",
     description:
@@ -41,6 +43,7 @@ const SERVICE_TABS: ServiceTab[] = [
   {
     id: "installation",
     index: "02",
+    mobilePillLabel: "New Install",
     title: "Architectural Inverter Installations",
     subtitle: "BTU-matched split & commercial systems built for coastal air",
     description:
@@ -57,6 +60,7 @@ const SERVICE_TABS: ServiceTab[] = [
   {
     id: "maintenance",
     index: "03",
+    mobilePillLabel: "6m Hygiene",
     title: "6-Month Coastal Hygiene & Care",
     subtitle: "Anti-fungal hydro-coil wash, condensate flush & salt-mist protection",
     description:
@@ -83,21 +87,124 @@ export function ServiceSwitcher({
   const activeTab = SERVICE_TABS[activeIndex];
 
   return (
-    <section id="services" className="bg-[#F6F4EF] py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="mb-12 max-w-2xl">
+    <section id="services" className="bg-[#F6F4EF] py-14 sm:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="mb-8 sm:mb-12 max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#B87333]">
             Hardware &amp; Field Disciplines
           </span>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
             Three core disciplines. One uncompromising standard.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        {/* ============================================================
+            MOBILE / TABLET (< 1024px): Single-Viewport Hardware Switcher
+            Segmented pills sit directly above the 3D render stage so users
+            immediately see the 3D studio crossfade when tapping 01/02/03.
+           ============================================================ */}
+        <div className="lg:hidden">
+          {/* Top Segmented Pill Bar */}
+          <div
+            role="tablist"
+            aria-label="HVAC Service Disciplines"
+            className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#141413]/10 bg-[#ECE8DF] p-1.5"
+          >
+            {SERVICE_TABS.map((tab, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`relative min-h-[44px] cursor-pointer overflow-hidden rounded-xl px-2 py-2 text-center transition-colors ${
+                    isActive ? "text-[#F6F4EF]" : "text-[#5C5952]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-service-switcher-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 bg-[#141413] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 block font-mono text-[10px] text-[#B87333]">
+                    {tab.index}
+                  </span>
+                  <span className="relative z-10 block text-xs font-semibold leading-tight">
+                    {tab.mobilePillLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Unified 3D Render Stage + Active Detail Card */}
+          <div className="mt-4 overflow-hidden rounded-3xl border border-[#141413]/12 bg-white shadow-[0_16px_42px_rgba(20,20,19,0.06)]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F6F4EF] p-3">
+              <div className="absolute top-3.5 left-3.5 z-10 rounded-full border border-[#141413]/12 bg-[#F6F4EF]/90 px-2.5 py-1 font-mono text-[9px] tracking-wider text-[#5C5952] backdrop-blur-sm">
+                {activeTab.specBadge}
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeTab.id}
+                  src={activeTab.imageSrc}
+                  alt={activeTab.imageAlt}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="h-full w-full rounded-2xl object-cover"
+                />
+              </AnimatePresence>
+
+              <AirflowWaveGraphic
+                intensity={activeTab.waveIntensity}
+                className="absolute inset-x-4 bottom-3 z-10 h-6 opacity-75"
+              />
+            </div>
+
+            <div className="p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#141413]/10 pb-3 font-mono text-xs">
+                <span className="text-[#5C5952]">{activeTab.turnaround}</span>
+                <span className="font-semibold text-[#B87333]">
+                  {activeTab.startingZar}
+                </span>
+              </div>
+
+              <h3 className="mt-3.5 text-lg font-semibold text-[#141413]">
+                {activeTab.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#5C5952]">
+                {activeTab.description}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => onSelectServiceForQuote(activeTab.mappedJobType)}
+                className="mt-4 flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#141413] px-5 py-3 text-xs font-semibold text-[#F6F4EF] active:scale-[0.98]"
+              >
+                <span>Quote {activeTab.mobilePillLabel} in 60s</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#B87333]" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================
+            DESKTOP (>= 1024px): Original 2-Column 3D Showcase Untouched
+           ============================================================ */}
+        <div className="hidden lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Left Column: 3D Studio Render Stage */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-[#141413]/10 bg-[#F6F4EF] p-4 sm:p-6 shadow-[0_20px_50px_rgba(20,20,19,0.06)]">
+            <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-[#141413]/10 bg-[#F6F4EF] p-6 shadow-[0_20px_50px_rgba(20,20,19,0.06)]">
               <div className="absolute top-5 left-5 z-10 rounded-full border border-[#141413]/12 bg-[#F6F4EF]/90 px-3 py-1 font-mono text-[10px] tracking-wider text-[#5C5952] backdrop-blur-sm">
                 {activeTab.specBadge}
               </div>
@@ -115,7 +222,6 @@ export function ServiceSwitcher({
                 />
               </AnimatePresence>
 
-              {/* Subtle Laminar Airflow Motion Strip Behind Bottom Spec Bar */}
               <AirflowWaveGraphic
                 intensity={activeTab.waveIntensity}
                 className="absolute inset-x-6 bottom-16 z-10 h-7 opacity-75"
@@ -176,11 +282,11 @@ export function ServiceSwitcher({
                       >
                         {tab.index}
                       </span>
-                      <h3 className="text-lg font-semibold text-[#141413] sm:text-xl">
+                      <h3 className="text-xl font-semibold text-[#141413]">
                         {tab.title}
                       </h3>
                     </div>
-                    <span className="hidden sm:inline font-mono text-xs font-medium text-[#B87333]">
+                    <span className="font-mono text-xs font-medium text-[#B87333]">
                       {tab.startingZar}
                     </span>
                   </div>

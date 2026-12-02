@@ -8,6 +8,12 @@ interface CraftsmanBannerProps {
   videoSrc?: string;
 }
 
+const WALKTHROUGH_STEPS = [
+  "00:08 • Core-Drilled Concealed Pipework",
+  "00:18 • 500-Micron Digital Vacuum Hold",
+  "00:27 • Stainless Coastal Condenser Mounts",
+];
+
 export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -26,8 +32,8 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
   };
 
   return (
-    <section className="bg-[#F6F4EF] py-10 sm:py-16">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <section className="bg-[#F6F4EF] py-8 sm:py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <div
           ref={containerRef}
           onMouseEnter={() => setIsHovered(true)}
@@ -43,7 +49,7 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
             }
           }}
           aria-label="Watch 30-second Coastal Air Works installation walkthrough"
-          className="group relative aspect-16/10 sm:aspect-16/9 w-full overflow-hidden rounded-3xl border border-[#141413]/12 bg-[#141413] shadow-[0_24px_60px_rgba(20,20,19,0.14)] md:cursor-none"
+          className="group relative aspect-[4/5] sm:aspect-16/9 w-full overflow-hidden rounded-3xl border border-[#141413]/12 bg-[#141413] shadow-[0_24px_60px_rgba(20,20,19,0.14)] md:cursor-none"
         >
           {videoSrc ? (
             <video
@@ -52,7 +58,7 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
               loop
               playsInline
               poster="/images/craftsman-banner.jpg"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-[56%_center] sm:object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             >
               <source src={videoSrc} type="video/mp4" />
             </video>
@@ -60,32 +66,36 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
             <img
               src="/images/craftsman-banner.jpg"
               alt="Coastal Air Works senior technician calibrating commercial condenser manifold"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-[56%_center] sm:object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
           )}
 
-          {/* Subtle Architectural Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/85 via-[#141413]/20 to-transparent" />
+          {/* Editorial Vignette Protecting Top Stamp & Bottom Caption */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/92 via-[#141413]/25 to-[#141413]/35 sm:from-[#141413]/85 sm:via-[#141413]/20 sm:to-transparent" />
 
           {/* Top Left Technical Stamp */}
-          <div className="absolute top-5 left-5 sm:top-7 sm:left-7 inline-flex items-center gap-2 rounded-full border border-[#F6F4EF]/20 bg-[#141413]/65 px-3.5 py-1.5 font-mono text-[11px] text-[#F6F4EF] backdrop-blur-md">
-            <Gauge className="h-3.5 w-3.5 text-[#B87333]" />
-            <span>FIELD PROTOCOL • NITROGEN &amp; MICRON VACUUM TESTED</span>
+          <div className="absolute top-4 left-4 sm:top-7 sm:left-7 inline-flex items-center gap-2 rounded-full border border-[#F6F4EF]/20 bg-[#141413]/70 px-3 py-1.5 font-mono text-[10px] sm:text-[11px] text-[#F6F4EF] backdrop-blur-md">
+            <Gauge className="h-3.5 w-3.5 shrink-0 text-[#B87333]" />
+            <span className="sm:hidden">NITROGEN &amp; VACUUM VERIFIED</span>
+            <span className="hidden sm:inline">
+              FIELD PROTOCOL • NITROGEN &amp; MICRON VACUUM TESTED
+            </span>
           </div>
 
-          {/* Bottom Caption */}
+          {/* Bottom Caption & Mobile Play Trigger */}
           <div className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-xl">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#B87333]">
+              <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#B87333]">
                 Master Carpenter Discipline
               </p>
-              <h3 className="mt-1.5 text-xl font-semibold text-[#F6F4EF] sm:text-3xl">
-                Zero exposed conduit. Brass-flared copper lines built for salt air.
+              <h3 className="mt-1.5 text-xl leading-snug font-semibold text-[#F6F4EF] sm:text-3xl">
+                Zero exposed conduit. Brass-flared copper lines built for salt
+                air.
               </h3>
             </div>
 
-            {/* Mobile / Fallback Visible Trigger Pill */}
-            <div className="inline-flex md:hidden items-center gap-2 self-start rounded-full bg-[#F6F4EF] px-4 py-2.5 font-mono text-xs font-semibold text-[#141413]">
+            {/* Mobile / Tablet Visible Trigger Pill */}
+            <div className="inline-flex md:hidden items-center gap-2 self-start rounded-full bg-[#F6F4EF] px-4 py-2.5 font-mono text-xs font-semibold text-[#141413] shadow-lg active:scale-95">
               <Play className="h-3.5 w-3.5 fill-[#B87333] text-[#B87333]" />
               Watch 30s Walkthrough
             </div>
@@ -112,7 +122,7 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
         </div>
       </div>
 
-      {/* Interactive 30s Walkthrough Modal */}
+      {/* Interactive 30s Walkthrough Modal (Clean Below-Video Steps on Mobile) */}
       <AnimatePresence>
         {isModalOpen && (
           <motion.div
@@ -129,9 +139,9 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-[#F6F4EF]/15 bg-[#1D1D1B] text-[#F6F4EF] shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-[#F6F4EF]/10 px-6 py-4">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#B87333]">
-                  Coastal Air Works • 30s Installation Standard
+              <div className="flex items-center justify-between border-b border-[#F6F4EF]/10 px-4 py-3.5 sm:px-6 sm:py-4">
+                <span className="truncate font-mono text-[11px] sm:text-xs uppercase tracking-widest text-[#B87333]">
+                  Coastal Air Works • 30s Standard
                 </span>
                 <button
                   type="button"
@@ -147,15 +157,11 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
                 <img
                   src="/images/craftsman-banner.jpg"
                   alt="Technician manifold inspection"
-                  className="h-full w-full object-cover opacity-85"
+                  className="h-full w-full object-cover opacity-90"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1D1D1B] via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-6 right-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {[
-                    "00:08 • Core-Drilled Concealed Pipework",
-                    "00:18 • 500-Micron Digital Vacuum Hold",
-                    "00:27 • Stainless Coastal Condenser Mounts",
-                  ].map((step) => (
+                <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#1D1D1B] via-transparent to-transparent" />
+                <div className="hidden sm:grid sm:grid-cols-3 gap-3 absolute bottom-4 left-6 right-6">
+                  {WALKTHROUGH_STEPS.map((step) => (
                     <div
                       key={step}
                       className="flex items-center gap-2 rounded-xl border border-[#F6F4EF]/12 bg-[#141413]/85 px-3 py-2.5 font-mono text-[11px] backdrop-blur-md"
@@ -165,6 +171,19 @@ export function CraftsmanBanner({ videoSrc }: CraftsmanBannerProps) {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              {/* Mobile Stacked Checkpoints Below Video (Zero Image Obstruction) */}
+              <div className="space-y-2 p-4 sm:hidden">
+                {WALKTHROUGH_STEPS.map((step) => (
+                  <div
+                    key={step}
+                    className="flex items-center gap-2.5 rounded-xl border border-[#F6F4EF]/10 bg-[#141413] px-3.5 py-2.5 font-mono text-[11px]"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#B87333]" />
+                    <span>{step}</span>
+                  </div>
+                ))}
               </div>
             </motion.div>
           </motion.div>

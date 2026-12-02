@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "react";
 import { Star } from "lucide-react";
 
 interface Testimonial {
@@ -48,62 +51,127 @@ const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-export function TestimonialsSection() {
+function TestimonialCard({ item }: { item: Testimonial }) {
   return (
-    <section className="bg-[#141413] pt-24 pb-16 sm:pt-32 sm:pb-24 text-[#F6F4EF]">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <article className="group flex h-full flex-col justify-between rounded-3xl border border-[#F6F4EF]/12 bg-[#1D1D1B] p-6 sm:p-8 transition-all duration-250 hover:border-[#B87333]/65 hover:bg-[#22221F]">
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full border border-[#4A7C9B]/35 bg-[#4A7C9B]/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#8CC0DF]">
+            {item.spec}
+          </span>
+          <span className="font-mono text-xs text-[#B87333]">
+            {item.suburb}, EL
+          </span>
+        </div>
+
+        <p className="mt-4 sm:mt-5 text-sm sm:text-base leading-relaxed text-[#F6F4EF]/90">
+          &ldquo;{item.quote}&rdquo;
+        </p>
+      </div>
+
+      <div className="mt-6 sm:mt-7 flex items-center gap-3.5 border-t border-[#F6F4EF]/10 pt-4 sm:pt-5">
+        <img
+          src={item.avatar}
+          alt={item.name}
+          className="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover border border-[#F6F4EF]/20"
+        />
+        <div>
+          <div className="text-sm font-semibold text-[#F6F4EF]">
+            {item.name}
+          </div>
+          <div className="font-mono text-[11px] sm:text-xs text-[#F6F4EF]/55">
+            {item.role} • Verified Job Card
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function TestimonialsSection() {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  const handleScroll = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const cardWidth = el.scrollWidth / TESTIMONIALS.length;
+    const idx = Math.min(
+      TESTIMONIALS.length - 1,
+      Math.max(0, Math.round(el.scrollLeft / cardWidth))
+    );
+    if (idx !== activeSlide) {
+      setActiveSlide(idx);
+    }
+  };
+
+  return (
+    <section className="bg-[#141413] pt-16 pb-12 sm:pt-32 sm:pb-24 text-[#F6F4EF]">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="mb-8 sm:mb-14 flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#B87333]">
               Verified Local Proof
             </span>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F6F4EF] sm:text-4xl">
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F6F4EF] sm:mt-2 sm:text-4xl">
               Trusted across East London&apos;s coastal suburbs.
             </h2>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#F6F4EF]/12 bg-[#1D1D1B] px-4 py-2 font-mono text-xs">
+          <div className="inline-flex self-start sm:self-auto items-center gap-2 rounded-full border border-[#F6F4EF]/12 bg-[#1D1D1B] px-3.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs">
             <Star className="h-3.5 w-3.5 fill-[#B87333] text-[#B87333]" />
-            <span>4.9 / 5.0 AVERAGE • 310+ GOOGLE REVIEWS</span>
+            <span>4.9 / 5.0 • 310+ REVIEWS</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {TESTIMONIALS.map((item) => (
-            <article
-              key={item.name}
-              className="group flex flex-col justify-between rounded-3xl border border-[#F6F4EF]/12 bg-[#1D1D1B] p-6 sm:p-8 transition-all duration-250 hover:border-[#B87333]/65 hover:bg-[#22221F]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-[#4A7C9B]/35 bg-[#4A7C9B]/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#8CC0DF]">
-                    {item.spec}
-                  </span>
-                  <span className="font-mono text-xs text-[#B87333]">
-                    {item.suburb}, EL
-                  </span>
-                </div>
-
-                <p className="mt-5 text-base leading-relaxed text-[#F6F4EF]/90">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
+        {/* Mobile Touch Scroll-Snap Peek Carousel (< 768px) */}
+        <div className="md:hidden">
+          <div
+            ref={scrollerRef}
+            onScroll={handleScroll}
+            className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-3"
+          >
+            {TESTIMONIALS.map((item) => (
+              <div
+                key={item.name}
+                className="w-[85vw] max-w-[340px] shrink-0 snap-center"
+              >
+                <TestimonialCard item={item} />
               </div>
+            ))}
+          </div>
 
-              <div className="mt-7 flex items-center gap-3.5 border-t border-[#F6F4EF]/10 pt-5">
-                <img
-                  src={item.avatar}
-                  alt={item.name}
-                  className="h-12 w-12 rounded-full object-cover border border-[#F6F4EF]/20"
+          {/* Pagination Dots + Swipe Indicator */}
+          <div className="mt-3 flex items-center justify-between px-1">
+            <div className="flex items-center gap-1.5">
+              {TESTIMONIALS.map((item, idx) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  aria-label={`View testimonial ${idx + 1}`}
+                  onClick={() => {
+                    const el = scrollerRef.current;
+                    if (!el) return;
+                    const cardWidth = el.scrollWidth / TESTIMONIALS.length;
+                    el.scrollTo({ left: cardWidth * idx, behavior: "smooth" });
+                  }}
+                  className={`h-1.5 rounded-full transition-all duration-200 ${
+                    idx === activeSlide
+                      ? "w-6 bg-[#B87333]"
+                      : "w-1.5 bg-[#F6F4EF]/25"
+                  }`}
                 />
-                <div>
-                  <div className="text-sm font-semibold capitalize text-[#F6F4EF]">
-                    {item.name}
-                  </div>
-                  <div className="font-mono text-xs text-[#F6F4EF]/55">
-                    {item.role} • Verified Job Card
-                  </div>
-                </div>
-              </div>
-            </article>
+              ))}
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#F6F4EF]/45">
+              Swipe Reviews →
+            </span>
+          </div>
+        </div>
+
+        {/* Desktop 2x2 Grid (>= 768px) */}
+        <div className="hidden md:grid md:grid-cols-2 md:gap-5">
+          {TESTIMONIALS.map((item) => (
+            <TestimonialCard key={item.name} item={item} />
           ))}
         </div>
       </div>

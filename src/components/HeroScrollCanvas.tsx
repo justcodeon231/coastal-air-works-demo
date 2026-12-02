@@ -31,7 +31,8 @@ function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   canvasW: number,
-  canvasH: number
+  canvasH: number,
+  isMobile: boolean
 ) {
   const imgRatio = img.naturalWidth / img.naturalHeight;
   const canvasRatio = canvasW / canvasH;
@@ -45,7 +46,7 @@ function drawCoverImage(
     drawW = canvasW;
     drawH = canvasW / imgRatio;
     // Anchor near top so the wall-mounted split AC stays framed cleanly
-    offsetY = (canvasH - drawH) * 0.15;
+    offsetY = isMobile ? 0 : (canvasH - drawH) * 0.15;
   } else {
     drawH = canvasH;
     drawW = canvasH * imgRatio;
@@ -57,8 +58,7 @@ function drawCoverImage(
 
 /**
  * Scrubs through `/frames/hero/frame-001.jpg` .. `frame-048.jpg` (or `/frames/hero-mobile/`)
- * on an HTML5 <canvas> tied directly to scroll progress, layered with subtle laminar
- * airflow streamlines & chilled air micro-motes.
+ * on an HTML5 <canvas> tied directly to scroll progress, with mobile URL-bar resize protection.
  */
 export function HeroScrollCanvas({
   progress,
@@ -69,6 +69,7 @@ export function HeroScrollCanvas({
   const fallbackImgRef = useRef<HTMLImageElement | null>(null);
   const latestProgressRef = useRef<number>(0);
   const isMobileRef = useRef<boolean>(false);
+  const lastSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const prefersReducedMotion = useReducedMotion();
   const [firstFrameReady, setFirstFrameReady] = useState(false);
 
@@ -88,7 +89,6 @@ export function HeroScrollCanvas({
       Math.max(0, Math.round(clamped * (totalFrames - 1)))
     );
 
-    // Find exact frame or nearest already-loaded frame
     let activeImg = framesRef.current[targetIdx] ?? null;
     if (!activeImg) {
       for (let offset = 1; offset < totalFrames; offset++) {
@@ -111,36 +111,35 @@ export function HeroScrollCanvas({
     ctx.clearRect(0, 0, w, h);
 
     if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
-      drawCoverImage(ctx, activeImg, w, h);
+      drawCoverImage(ctx, activeImg, w, h, isMobileRef.current);
     }
 
     if (prefersReducedMotion || clamped <= 0.02) return;
 
-    // Procedural silk laminar airflow ribbons + chilled motes synchronized to scroll
     ctx.save();
     const flowStrength = Math.sin(clamped * Math.PI * 0.88);
 
     // 3 delicate frost-steel laminar streamlines sweeping gently across upper room
     for (let s = 0; s < 3; s++) {
-      const baseY = h * (0.24 + s * 0.065 + clamped * 0.16);
-      const grad = ctx.createLinearGradient(w * 0.15, baseY, w * 0.85, baseY + 30);
+      const baseY = h * (0.22 + s * 0.06 + clamped * 0.15);
+      const grad = ctx.createLinearGradient(w * 0.1, baseY, w * 0.9, baseY + 26);
       grad.addColorStop(0, "rgba(74, 124, 155, 0)");
       grad.addColorStop(
         0.5,
-        `rgba(218, 238, 248, ${(0.22 * flowStrength).toFixed(3)})`
+        `rgba(218, 238, 248, ${(0.24 * flowStrength).toFixed(3)})`
       );
       grad.addColorStop(1, "rgba(74, 124, 155, 0)");
 
       ctx.beginPath();
       ctx.strokeStyle = grad;
-      ctx.lineWidth = Math.max(1.2, w * 0.0014);
+      ctx.lineWidth = Math.max(1.2, w * 0.0016);
       const waveShift = clamped * 160 + s * 45;
 
-      for (let x = w * 0.15; x <= w * 0.85; x += 24) {
+      for (let x = w * 0.1; x <= w * 0.9; x += 22) {
         const y =
           baseY +
-          Math.sin((x + waveShift) * 0.012 + s) * (10 + s * 4) * flowStrength;
-        if (x === w * 0.15) ctx.moveTo(x, y);
+          Math.sin((x + waveShift) * 0.012 + s) * (9 + s * 3.5) * flowStrength;
+        if (x === w * 0.1) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
@@ -148,15 +147,13 @@ export function HeroScrollCanvas({
 
     // Subtle sunlit frost motes drifting downward with scroll
     for (const m of MOTES) {
-      const mx =
-        ((m.x + m.speedX * clamped + 1) % 1) * w;
-      const my =
-        ((m.y + m.speedY * clamped) % 0.72) * h;
+      const mx = ((m.x + m.speedX * clamped + 1) % 1) * w;
+      const my = ((m.y + m.speedY * clamped) % 0.62) * h;
       ctx.beginPath();
       ctx.fillStyle = `rgba(246, 244, 239, ${(m.alpha * flowStrength).toFixed(
         3
       )})`;
-      ctx.arc(mx, my, m.r * (w / 1280 + 0.4), 0, Math.PI * 2);
+      ctx.arc(mx, my, m.r * (w / 1280 + 0.45), 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -164,12 +161,27 @@ export function HeroScrollCanvas({
   };
 
   useEffect(() => {
-    const updateCanvasSize = () => {
+    const updateCanvasSize = (force = false) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Ignore minor mobile URL-bar height shifts (< 140px when width unchanged)
+      if (
+        !force &&
+        vw < 768 &&
+        vw === lastSizeRef.current.w &&
+        Math.abs(vh - lastSizeRef.current.h) < 140
+      ) {
+        return;
+      }
+
+      lastSizeRef.current = { w: vw, h: vh };
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
       renderCanvasAt(latestProgressRef.current);
     };
 
@@ -182,13 +194,12 @@ export function HeroScrollCanvas({
 
     framesRef.current = new Array(totalFrames).fill(null);
 
-    // Load poster fallback + frame 001 immediately for instant first paint
     const poster = new Image();
     poster.src = fallbackSrc;
     poster.onload = () => {
       fallbackImgRef.current = poster;
       setFirstFrameReady(true);
-      updateCanvasSize();
+      updateCanvasSize(true);
     };
 
     const loadFrame = (index: number) => {
@@ -206,7 +217,6 @@ export function HeroScrollCanvas({
 
     loadFrame(0);
 
-    // Progressively preload keyframes first (every 4th frame), then fill in-betweens
     let cancelled = false;
     const preloadRemaining = () => {
       if (cancelled) return;
@@ -236,12 +246,13 @@ export function HeroScrollCanvas({
       setTimeout(preloadRemaining, 120);
     }
 
-    updateCanvasSize();
-    window.addEventListener("resize", updateCanvasSize);
+    updateCanvasSize(true);
+    const onResize = () => updateCanvasSize(false);
+    window.addEventListener("resize", onResize);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("resize", updateCanvasSize);
+      window.removeEventListener("resize", onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalFrames, prefersReducedMotion]);
@@ -253,7 +264,6 @@ export function HeroScrollCanvas({
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden bg-[#ECE8DF]">
-      {/* Static SSR / Initial Hydration Poster so First Paint has zero flash */}
       <picture
         className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
           firstFrameReady ? "opacity-0" : "opacity-100"
@@ -270,7 +280,7 @@ export function HeroScrollCanvas({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="h-full w-full block"
+        className="block h-full w-full"
       />
     </div>
   );
