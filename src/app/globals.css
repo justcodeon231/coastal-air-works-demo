@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F6F4EF;
+  --bg-surface: #ECE8DF;
+  --bg-surface-hover: #E3DECFE6;
+  --bg-obsidian: #141413;
+  --bg-obsidian-elevated: #1D1D1B;
+  --accent-copper: #B87333;
+  --accent-copper-light: #D49150;
+  --accent-frost: #4A7C9B;
+  --accent-frost-soft: rgba(74, 124, 155, 0.14);
+  --text-primary: #141413;
+  --text-muted: #5C5952;
+  --border-subtle: rgba(20, 20, 19, 0.11);
+  --border-dark: rgba(246, 244, 239, 0.12);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --color-limestone: #F6F4EF;
+  --color-limestone-deep: #ECE8DF;
+  --color-obsidian: #141413;
+  --color-obsidian-card: #1D1D1B;
+  --color-copper: #B87333;
+  --color-frost: #4A7C9B;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Subtle architectural grain overlay */
+.grain-surface {
+  background-image: radial-gradient(rgba(20, 20, 19, 0.035) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Ambient Hero Airflow Mist Keyframes */
+@keyframes airflowDrift {
+  0% {
+    transform: translate3d(-3%, -4%, 0) scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(2%, 5%, 0) scale(1.06);
+    opacity: 0.56;
+  }
+  100% {
+    transform: translate3d(-3%, -4%, 0) scale(1);
+    opacity: 0.34;
+  }
+}
+
+@keyframes sunbeamPulse {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+}
+
+.animate-airflow-mist {
+  animation: airflowDrift 9s ease-in-out infinite;
+}
+
+.animate-sunbeam {
+  animation: sunbeamPulse 7s ease-in-out infinite;
+}
+
+/* Tactile BTU Thermostat Slider */
+input[type="range"].btu-dial {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: grab;
+}
+
+input[type="range"].btu-dial:active {
+  cursor: grabbing;
+}
+
+input[type="range"].btu-dial::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #F6F4EF;
+  border: 3px solid #4A7C9B;
+  box-shadow: 0 4px 14px rgba(20, 20, 19, 0.22), inset 0 0 0 3px #141413;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+input[type="range"].btu-dial::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  border-color: #B87333;
+}
+
+input[type="range"].btu-dial::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #F6F4EF;
+  border: 3px solid #4A7C9B;
+  box-shadow: 0 4px 14px rgba(20, 20, 19, 0.22), inset 0 0 0 3px #141413;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
